@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>問題041 解答ワークシート（薬袋方式）</title>
+<style>
+  :root{--ink:#222;--sub:#555;--rule:#e5ddd2;--maroon:#1f6fd6;--blue:#2563eb;--green:#059669;--orange:#d97706;--red:#dc2626;--gray:#888;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:#f4f1ea;font-family:'Hiragino Mincho ProN','Yu Mincho',serif;color:var(--ink);-webkit-text-size-adjust:100%;padding:24px 14px;}
+  .sheet{max-width:840px;margin:0 auto;background:#fff;border-radius:10px;box-shadow:0 2px 14px rgba(0,0,0,.10);padding:30px 34px 38px;}
+  header{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid var(--maroon);padding-bottom:10px;margin-bottom:6px;}
+  header h1{font-size:24px;color:var(--maroon);margin:0;font-weight:700;}
+  header .tag{font-size:13px;color:#999;}
+  .book{font-size:11.5px;color:#b0a89a;margin:0 0 8px;letter-spacing:.02em;}
+  .legend{font-size:13.5px;display:flex;flex-wrap:wrap;gap:16px;margin-bottom:18px;}
+  .legend .b{color:var(--blue);}.legend .g{color:var(--green);}.legend .o{color:var(--orange);}.legend .r{color:var(--red);}.legend .k{color:var(--gray);}
+  .sec{font-size:15px;color:var(--maroon);font-weight:700;margin:22px 0 10px;}
+  hr{border:none;border-top:1px solid var(--rule);margin:22px 0;}
+  .struct{font-size:25px;line-height:1.35;letter-spacing:.5px;}
+  .struct .row{margin:6px 0 16px;position:relative;}
+  .nc{color:var(--blue);}.ac{color:var(--green);}.adv{color:var(--orange);}
+  .gap{color:var(--gray);font-size:.75em;vertical-align:.1em;}
+  .vmark{font-size:.62em;font-weight:700;vertical-align:.15em;margin:0 2px;}
+  .v-white{color:var(--orange);}.v-black{color:var(--red);}
+  .conj{color:#b45309;font-weight:800;font-size:.62em;vertical-align:.15em;margin:0 1px;}
+  .note{display:block;font-size:13px;color:var(--gray);margin-top:2px;letter-spacing:0;line-height:1.7;}
+  .note .red{color:var(--red);}.note b{color:#333;}
+  .vocab{font-size:19px;line-height:1.55;}.vocab .item{margin:0 0 14px;}.vocab b{font-weight:700;}
+  .vocab .sub{display:block;font-size:17px;color:var(--sub);margin-top:2px;}
+  .key{font-size:17px;line-height:1.7;}.key b{font-weight:700;}.key .red{color:var(--red);}.key .blue{color:var(--blue);}
+  .ja{font-size:19px;line-height:1.7;color:#1a1a1a;}
+  .audio{margin:0 0 16px;}
+  .audio .speak-btn{display:inline-flex;align-items:center;gap:6px;background:var(--maroon);color:#fff;border:none;border-radius:24px;padding:10px 20px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 2px 6px rgba(0,0,0,.18);}
+  .audio .speak-btn.speaking{background:#a23;animation:pulse 1.2s infinite;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(162,34,34,.5)}50%{box-shadow:0 0 0 12px rgba(162,34,34,0)}}
+  .voice-control{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;padding:8px 12px;background:#faf4ec;border-radius:8px;font-size:12px;}
+  .voice-control label{color:var(--maroon);font-weight:700;}
+  .voice-control select{flex:1;min-width:160px;padding:6px 8px;border:1px solid var(--rule);border-radius:5px;background:#fff;font-family:inherit;font-size:12px;}
+  .voice-control input[type=range]{width:90px;}.voice-control .rate-val{font-weight:700;color:var(--maroon);min-width:40px;text-align:right;}
+  .refs{margin:14px 0 2px;padding:12px 16px;background:#fff7f4;border:1px solid #f0d9d0;border-left:5px solid var(--maroon);border-radius:9px;font-size:15.5px;line-height:1.72;color:#3a3a3a;}
+  .refs .rh{display:block;font-size:12.5px;font-weight:700;color:var(--maroon);margin-bottom:4px;letter-spacing:.04em;}
+  .refs .red{color:var(--red);}.refs b{font-weight:700;}
+  .switch{display:flex;gap:8px;margin:12px 0 6px;}
+  .switch a,.switch span{flex:1;text-align:center;padding:9px 8px;border-radius:9px;font-size:13.5px;font-weight:700;text-decoration:none;border:1.5px solid #e0ddd6;background:#fff;}
+  .switch .yk{color:#1f6fd6;}.switch .nb{color:#2d3a8c;}.switch .active{background:#f6f1ea;border-color:currentColor;}
+  .switch a:hover{background:#f3f3f3;}
+  .nav{display:flex;justify-content:space-between;gap:10px;max-width:840px;margin:16px auto 0;}
+  .nav a{flex:1;text-align:center;padding:13px 0;border-radius:10px;text-decoration:none;font-size:15.5px;font-weight:700;background:#fff;color:var(--maroon);box-shadow:0 1px 4px rgba(0,0,0,.08);border:1.5px solid var(--rule);}
+  .nav a.home{flex:0 0 32%;}.nav a.disabled{color:#cfcabf;pointer-events:none;background:#faf8f4;box-shadow:none;}
+  .hub{display:block;text-align:center;margin:10px auto 0;max-width:840px;font-size:13px;color:#1f6fd6;text-decoration:none;}
+</style></head><body>
+<div class="sheet">
+  <header><h1>問題041　解答ワークシート</h1><span class="tag">薬袋方式 構造解析</span></header>
+  <div class="book">登木健司『英語リーディング ブラッシュアップ 青』</div>
+  <div class="switch"><span class="yk active">薬袋｜構造</span><a class="nb" href="../読解メソッド/No041.html">読解メソッド｜意味・論理 →</a></div>
+  <div class="legend"><span class="b">[ ] 名詞節</span><span class="g">&lt; &gt; 形容詞</span><span class="o">( ) 副詞</span><span class="o">①白丸=述語動詞</span><span class="r">❷黒丸=大黒柱</span><span class="k">▲=gap</span></div>
+  <div class="audio">
+    <button class="speak-btn" data-speak="Viewed historically, the Japanese as a race have run to extremes on comparatively few occasions. Very often an individual, or a group, or a district has shown itself ultra-conservative or ultra-radical, but seldom has the nation as a whole, overstepped the mark.">🔊 英文を読み上げ</button>
+    <div class="voice-control"><label for="voiceSelect">音声</label><select id="voiceSelect"><option>読み込み中...</option></select>
+      <label for="rateSlider">速度</label><input type="range" id="rateSlider" min="0.6" max="1.2" step="0.05" value="0.92"><span class="rate-val" id="rateVal">0.92×</span></div>
+  </div>
+  <div class="sec">① 構造（薬袋記号）</div>
+  <div class="struct">
+    <div class="row">
+      <span class="adv">(</span>Viewed historically<span class="adv">)</span>, the Japanese <span class="adv">(</span>as a race<span class="adv">)</span> have run<span class="vmark v-black">❶</span> <span class="adv">(</span>to extremes<span class="adv">)</span> <span class="adv">(</span>on comparatively few occasions<span class="adv">)</span>.
+      <span class="note"><b class="red">(Viewed historically)</b>＝もとは being viewed で being が省略された受身の分詞構文「歴史的に見られると／歴史的視点では」。<br>主節は <b>the Japanese have run to extremes</b>（run は自動詞①）。run to extremes＝極端に走る。</span>
+    </div>
+    <div class="row">
+      <span class="adv">(</span>Very often<span class="adv">)</span> an individual, or a group, or a district has shown<span class="vmark v-black">❺</span> itself ultra-conservative or ultra-radical, <span class="conj">but</span> <span class="adv">(</span>seldom<span class="adv">)</span> has the nation <span class="ac">&lt;</span>as a whole<span class="ac">&gt;</span>, overstepped<span class="vmark v-black">❸</span> the mark.
+      <span class="note">前半は <b class="red">S show O C（⑤）</b>：S＝an individual …、show（❺）、O＝itself、C＝ultra-conservative or ultra-radical。O が再帰代名詞のとき OC を主語述語関係で訳し、show は「〜を証明する」を訳出上カット。「個人・集団・地域が極端に保守的／革新的<b>であった</b>」。<br><b class="red">but 以降は倒置</b>：否定語 seldom が文頭に出たため現在完了の倒置〈has＋S＋過去分詞〉。もとの語順は the nation … has overstepped the mark。S＝the nation、overstepped（❸）、O＝the mark。</span>
+    </div>
+  </div>
+  <div class="refs"><span class="rh">指示語・先行詞</span><b class="red">itself</b>＝<b>an individual, or a group, or a district</b>（個人・集団・地域）。S show O C で O＝S 自身。</div>
+  <hr>
+  <div class="sec">② 語彙</div>
+  <div class="vocab">
+    <div class="item"><b>run to extremes</b>　「極端に走る・極端な状態へ向かう」。<span class="sub">run（移動）＋to extremes（極端へ）。</span></div>
+    <div class="item"><b>show oneself C</b>　「自分が C であることを示す・〜である」（⑤）。<span class="sub">O が再帰代名詞のとき OC を主述関係で訳し show はカット。</span></div>
+    <div class="item"><b>seldom</b>　「めったに〜ない」（副）。<span class="sub">否定語。文頭に出ると倒置が起こる。</span></div>
+    <div class="item"><b>overstep the mark</b>　「限度を越える・度を越す」。<span class="sub">mark＝限界・基準。</span></div>
+    <div class="item"><b>as a whole</b>　「全体として」。<span class="sub">the nation as a whole＝国民全体。</span></div>
+  </div>
+  <hr>
+  <div class="sec">③ 最重要構造</div>
+  <div class="key"><b class="red">but 以降の倒置</b>が最大の山場。否定語 <b>seldom</b> が文頭に出て現在完了の倒置〈has＋the nation＋overstepped〉。もとは the nation has overstepped the mark。前半 <b class="red">S show itself C（⑤）</b> は O が再帰代名詞なので OC を主述で訳し show はカット。テーマは【部分】⇄【全体】の二項対立（部分的には過激でも全体では中庸）。</div>
+  <hr>
+  <div class="sec">④ 和訳</div>
+  <div class="ja">歴史的視点では、日本人が民族全体として極端に走ったという場合は比較的少ない。個人や一集団や一地方が極端に保守的、あるいは過激であったという事実はひんぱんにあるが、日本国民全体が、限界を越えたことはめったにない。</div>
+</div>
+<nav class="nav"><a class="prev" href="No040.html">← 前</a><a class="home" href="index.html">■ 一覧</a><a class="next" href="No042.html">後 →</a></nav>
+<a class="hub" href="../index.html">← 学習ハブに戻る</a>
+<script>
+(function(){
+  let cur=null,voices=[],ch=null,rate=0.92;
+  const PRI=[/Ava \(Premium\)/i,/Ava \(Enhanced\)/i,/Samantha \(Premium\)/i,/Samantha \(Enhanced\)/i,/Microsoft.*Neural/i,/Google US English/i,/Samantha/i,/Ava/i,/Karen/i,/Daniel/i,/Alex/i];
+  function load(){voices=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith('en'));if(!voices.length)return;
+    let bi=-1,bs=999;voices.forEach((v,i)=>{for(let p=0;p<PRI.length;p++){if(PRI[p].test(v.name)&&p<bs){bs=p;bi=i;break;}}});if(bi<0)bi=0;ch=voices[bi];
+    const s=document.getElementById('voiceSelect');s.innerHTML='';voices.forEach((v,i)=>{const o=document.createElement('option');o.value=i;o.textContent=v.name+(/(Premium|Enhanced|Neural|Google)/i.test(v.name)?' ⭐':'');if(i===bi)o.selected=true;s.appendChild(o);});}
+  if('speechSynthesis' in window){load();speechSynthesis.onvoiceschanged=load;}
+  document.getElementById('voiceSelect').addEventListener('change',e=>{const i=parseInt(e.target.value);if(voices[i])ch=voices[i];});
+  const rs=document.getElementById('rateSlider'),rv=document.getElementById('rateVal');
+  rs.addEventListener('input',e=>{rate=parseFloat(e.target.value);rv.textContent=rate.toFixed(2)+'×';});
+  function speak(t,b){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();if(cur)cur.classList.remove('speaking');if(cur===b){cur=null;return;}
+    const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=rate;if(ch)u.voice=ch;u.onend=u.onerror=()=>{b.classList.remove('speaking');cur=null;};b.classList.add('speaking');cur=b;speechSynthesis.speak(u);}
+  document.querySelectorAll('[data-speak]').forEach(b=>b.addEventListener('click',()=>speak(b.dataset.speak,b)));
+  window.addEventListener('pagehide',()=>{try{speechSynthesis.cancel();}catch(e){}});
+})();
+</script>
+</body></html>

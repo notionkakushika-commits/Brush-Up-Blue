@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ブラッシュアップ青 音読ダッシュボード</title>
+<style>
+  :root{
+    --yellow:#1f6fd6; --yellow-d:#1652ad; --yellow-l:#e4eefb; --yellow-bg:#f4f8fd;
+    --ink:#3a2f10; --sub:#7a6a3a; --rule:#ecd9a0; --card:#ffffff; --done:#1f9d55;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:'Hiragino Mincho ProN','Yu Mincho',serif; color:var(--ink);
+    background:var(--yellow-bg);}
+  header{background:linear-gradient(135deg,var(--yellow),var(--yellow-d)); color:#fff;
+    padding:18px 20px 14px; box-shadow:0 2px 10px rgba(180,140,0,.25);}
+  header h1{margin:0; font-size:21px; letter-spacing:.02em;}
+  header .sub{font-size:12.5px; margin-top:3px; color:#cdd9ec;}
+  .hubback{display:inline-block; margin:14px 0 0; color:#cdd9ec; text-decoration:none; font-size:12.5px;}
+  .wrap{max-width:880px; margin:0 auto; padding:0 16px 60px;}
+
+  /* 進捗 */
+  .progress-box{background:var(--card); border:1px solid var(--rule); border-radius:12px;
+    padding:14px 16px; margin:16px 0; box-shadow:0 1px 4px rgba(180,140,0,.08);}
+  .pbar{height:14px; background:var(--yellow-l); border-radius:8px; overflow:hidden; margin-top:8px;}
+  .pbar > div{height:100%; width:0; background:linear-gradient(90deg,var(--yellow),var(--done));
+    transition:width .3s;}
+  .pmeta{display:flex; justify-content:space-between; align-items:center; font-size:13px;}
+  .pmeta b{font-size:16px; color:var(--yellow-d);}
+
+  /* 音声コントロール（固定） */
+  .voice-control{position:sticky; top:0; z-index:20; background:var(--yellow-l);
+    border:1px solid var(--rule); border-radius:10px; padding:9px 12px; margin:12px 0 6px;
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12.5px;}
+  .voice-control label{color:var(--yellow-d); font-weight:700;}
+  .voice-control select{flex:1; min-width:150px; padding:5px 7px; border:1px solid var(--rule);
+    border-radius:6px; background:#fff; font-size:12px;}
+  .voice-control input[type=range]{width:96px;}
+  .rate-val{font-weight:700; color:var(--yellow-d); min-width:42px; text-align:right;}
+
+  .toolbar{display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 14px;}
+  .toolbar button{border:1px solid var(--rule); background:#fff; color:var(--ink);
+    border-radius:20px; padding:6px 14px; font-size:12.5px; cursor:pointer; font-family:inherit;}
+  .toolbar button.active{background:var(--yellow); border-color:var(--yellow-d); font-weight:700;}
+
+  /* カード */
+  .card{background:var(--card); border:1px solid var(--rule); border-left:5px solid var(--yellow);
+    border-radius:12px; padding:14px 16px; margin:12px 0; box-shadow:0 1px 5px rgba(180,140,0,.07);}
+  .card.done{border-left-color:var(--done); background:#f6fff9;}
+  .card-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px;}
+  .ex-no{font-weight:800; color:var(--yellow-d); font-size:15px;}
+  .card.done .ex-no{color:var(--done);}
+  .en{font-size:19px; line-height:1.9; margin:2px 0;}
+  .sent{display:flex; align-items:flex-start; gap:8px; padding:5px 0;}
+  .sent .txt{flex:1;}
+  .mini{flex:none; border:none; background:var(--yellow-l); color:var(--yellow-d);
+    border-radius:8px; width:34px; height:30px; font-size:15px; cursor:pointer; line-height:1;}
+  .mini:hover{background:var(--yellow);}
+  .mini.speaking{background:var(--yellow); animation:pulse 1.1s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.55;}}
+
+  .speak-btn{display:inline-flex; align-items:center; gap:6px; background:var(--yellow);
+    color:#fff; border:none; border-radius:20px; padding:7px 15px; font-size:13px;
+    font-weight:700; cursor:pointer; font-family:inherit;}
+  .speak-btn:hover{background:var(--yellow-d);}
+  .speak-btn.speaking{animation:pulse 1.1s infinite;}
+  .chk{display:inline-flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;
+    user-select:none; color:var(--sub);}
+  .chk input{width:18px; height:18px; accent-color:var(--done);}
+  .card-foot{display:flex; align-items:center; justify-content:space-between; margin-top:10px;}
+  footer{text-align:center; color:var(--sub); font-size:12px; padding:24px 0;}
+</style>
+</head>
+<body>
+<header>
+  <h1>ブラッシュアップ青 音読ダッシュボード</h1>
+  <div class="sub">登木健司『英語リーディング ブラッシュアップ 青』 ／ 全130題　音読トレーニング</div>
+  <a class="hubback" href="index.html">← 学習ハブに戻る</a>
+</header>
+<div class="wrap">
+
+  <div class="progress-box">
+    <div class="pmeta"><span>音読の進捗</span><span><b id="doneN">0</b> / 130 題</span></div>
+    <div class="pbar"><div id="pfill"></div></div>
+  </div>
+
+  <div class="voice-control">
+    <label for="voiceSelect">音声</label>
+    <select id="voiceSelect"><option>読み込み中...</option></select>
+    <label for="rateSlider">速度</label>
+    <input type="range" id="rateSlider" min="0.6" max="1.2" step="0.05" value="0.9">
+    <span class="rate-val" id="rateVal">0.90×</span>
+  </div>
+
+  <div class="toolbar">
+    <button id="fAll" class="active">すべて表示</button>
+    <button id="fUndone">未読のみ</button>
+    <button id="reset">進捗リセット</button>
+  </div>
+
+  <div id="list"></div>
+</div>
+<footer>Web Speech APIで読み上げ・進捗はこの端末に保存されます</footer>
+
+<script>
+const DATA = [{"n": 1, "label": "問題001", "sents": ["Even when their mental powers don't quite match or mirror our own complex thinking, they often contain the seeds of it."]}, {"n": 2, "label": "問題002", "sents": ["what emerged very strongly was the vital role of what for lack of a better term must be described as intuition."]}, {"n": 3, "label": "問題003", "sents": ["Once a person's income is above the poverty level, an increasing larger one contributes next to nothing to happiness."]}, {"n": 4, "label": "問題004", "sents": ["There are some that seem to help in so far as the cutting down of secondary infection is concerned."]}, {"n": 5, "label": "問題005", "sents": ["I always reserve judgement on that one, Terry. As a scientist, I have to remain skeptical."]}, {"n": 6, "label": "問題006", "sents": ["Since last month more than 140,000 Rohingya Muslims have fled the violence in Burma, carrying with them whatever they can on the perilous journey to Bangladesh and arriving hungry, injured and afraid, if they arrive at all."]}, {"n": 7, "label": "問題007", "sents": ["This book is way too advanced for those who have just started learning English. （出題大学：立命館大）"]}, {"n": 8, "label": "問題008", "sents": ["All literary art is impure compared with the arts like painting or music; the latter are more removed from the actualities of human experience. （出題大学：神戸大）"]}, {"n": 9, "label": "問題009", "sents": ["Underlying much of Darwin's work was the idea of progress, an idea dear to the nineteenth century. （出題大学：東京外大）"]}, {"n": 10, "label": "問題010", "sents": ["For our first lady, lack of money is by no means the most pressing problem. Of far greater moment is the sense of loneliness. （出題大学：大阪女子大）"]}, {"n": 11, "label": "問題011", "sents": ["This tendency to regard as natural that with which we are familiar is brought out very clearly in certain animal studies. （出題大学：鹿児島大）"]}, {"n": 12, "label": "問題012", "sents": ["To the difficulty of the task must be added the need for the translator to be inconspicuous in the work."]}, {"n": 13, "label": "問題013", "sents": ["Scientists always try to see things as they are."]}, {"n": 14, "label": "問題014", "sents": ["Any physical theory is always provisional, in the sense that it is only a hypothesis. （出題大学：岐阜大）"]}, {"n": 15, "label": "問題015", "sents": ["Speech is so familiar a feature of daily life that we rarely pause to define it. Yet it needs but a moment's reflection to convince us that this naturalness of speech is but an illusory feeling."]}, {"n": 16, "label": "問題016", "sents": ["Quite often any greeting is followed by the question, \"How are you?\" Only occasionally does the questioner really want to stop and learn about your health."]}, {"n": 17, "label": "問題017", "sents": ["I'll settle something on you so that you'll be independent. A thousand dollars a year. Will that do?"]}, {"n": 18, "label": "問題018", "sents": ["London and Paris being now what they are, I'm really more at home on the Riviera."]}, {"n": 19, "label": "問題019", "sents": ["In this process of imaginative sympathy we realize that the world is complicated and the richer for its complications."]}, {"n": 20, "label": "問題020", "sents": ["If this is the case it may be asked why it is that the various races of mankind do not appear to have shown equal progress in the arts of civilization. （出題大学：横浜市大）"]}, {"n": 21, "label": "問題021", "sents": ["Freedom to do scientific research was the only thing that mattered to a creative mind like Dr. Carver's."]}, {"n": 22, "label": "問題022", "sents": ["It is in childhood that we form impressions of life, for example, that it pays to be good, that nothing pleasant ever lasts."]}, {"n": 23, "label": "問題023", "sents": ["I admit that large schools have more equipment and can offer more courses in science. Still the average or below average student will probably benefit from the friendliness of a small school, especially if he's shy. （出題大学：島根大）"]}, {"n": 24, "label": "問題024", "sents": ["We value too highly its material achievements, and no longer keep in mind as vividly as is necessary the importance of the spiritual element in life."]}, {"n": 25, "label": "問題025", "sents": ["This helplessness of human infants is in marked contrast with the capacity of many newborn animals to get to their feet within minutes of birth and to run with the herd within a few hours. （出題大学：徳島大）"]}, {"n": 26, "label": "問題026", "sents": ["There is no society known to us in which the people are concerned exclusively with material ends. Prestige, status, pride, love of country, religious beliefs, and what we may call honor, can be values great enough to cause individuals to sacrifice comfort, well-being, and even life itself. （出題大学：神戸市外大）"]}, {"n": 27, "label": "問題027", "sents": ["For the first time ever, technological advance has brought within reach what once was only a dream for hundreds of millions."]}, {"n": 28, "label": "問題028", "sents": ["Cultures differ in the degree to which emotional displays are encouraged or discouraged."]}, {"n": 29, "label": "問題029", "sents": ["There was a time when society was comparatively stable and, since things did not change much, repetition was a good substitute for thinking. （出題大学：大阪市大）"]}, {"n": 30, "label": "問題030", "sents": ["Speech sounds stranger the more we attend to it. （出題大学：山口大）"]}, {"n": 31, "label": "問題031", "sents": ["It is very difficult to study relationships rather than isolated subjects. In this matter our educational system needs fundamental modification so that it builds bridges instead of isolated towers of thought and knowledge."]}, {"n": 32, "label": "問題032", "sents": ["We cannot read an author for the first time in the same way that we read the latest book by an established author. In a new author, we tend to see either only his virtues or only his defects."]}, {"n": 33, "label": "問題033", "sents": ["Television can show us what it is like to live in other parts of the world."]}, {"n": 34, "label": "問題034", "sents": ["They employ educational methods in order to produce continuity in society so that the younger generation may follow the same traditions as their elders."]}, {"n": 35, "label": "問題035", "sents": ["Natural characteristics are not easy to pin down, and when pinned down they often turn out to be trivialities or seem to have no connection with one another. （出題大学：和歌山県立医大）"]}, {"n": 36, "label": "問題036", "sents": ["Where a good local source was not available, the Greeks and Romans would go long distances to find a plentiful supply."]}, {"n": 37, "label": "問題037", "sents": ["I waited for the first chance I had to praise him for some small act of thoughtfulness."]}, {"n": 38, "label": "問題038", "sents": ["Some modern children seldom if ever read for fun. Like muscles that are almost never used, their concentration and interest give way quickly."]}, {"n": 39, "label": "問題039", "sents": ["Our decision when to cross the road, though made apparently in a flash, depends on estimates based on past experience of similar situations."]}, {"n": 40, "label": "問題040", "sents": ["Politeness towards women is less observed today than it used to be."]}, {"n": 41, "label": "問題041", "sents": ["Viewed historically, the Japanese as a race have run to extremes on comparatively few occasions. Very often an individual, or a group, or a district has shown itself ultra-conservative or ultra-radical, but seldom has the nation as a whole, overstepped the mark."]}, {"n": 42, "label": "問題042", "sents": ["Many people become fond of their own faults. One can excuse oneself so easily by asserting, \"that's the way I am, and that's all there is to it.\""]}, {"n": 43, "label": "問題043", "sents": ["We often wonder if foreigners have a sense of humour. Of course they have! It may be different from ours, but it is still humour."]}, {"n": 44, "label": "問題044", "sents": ["Being a hostess is about the hardest work there is."]}, {"n": 45, "label": "問題045", "sents": ["From the first settlements Americans considered economic well-being the foundation of the general well-being of both individual and community life. The religion of the Puritans taught that man worships God as much by the faithful performance of his secular occupation as by the more conventional forms of worship."]}, {"n": 46, "label": "問題046", "sents": ["The value of knowledge to any man certainly consists not in its quantity, but mainly in the good uses to which he may apply it."]}, {"n": 47, "label": "問題047", "sents": ["In all recorded history, probably the sagest bit of advice ever offered was the ancient admonition to \"know thyself.\" As with individuals, so with notions."]}, {"n": 48, "label": "問題048", "sents": ["The human race has just passed through one of the darkest periods of its history. It may even prove to be the most tragic of all, due to the fact that the conflict penetrated into the remotest corners of the world."]}, {"n": 49, "label": "問題049", "sents": ["So intimate is the relation between a language and the people who speak it that the two can scarcely be thought of apart."]}, {"n": 50, "label": "問題050", "sents": ["Egypt is the cradle of Mediterranean civilization and the archaeologist's living book of history. Its scattered pages, discovered one by one, were pieced together and read with patience and devotion and now constitute the most prodigious and profound chapter on remote antiquity."]}, {"n": 51, "label": "問題051", "sents": ["The expanding of human body materials poses basic and difficult dilemmas. The removal of body tissue contributes to scientific research, but it also intrudes on body boundaries, imposing on individual autonomy. Collecting samples for the expanding DNA identification systems may be an efficient means to combat crime, but it also increases the risk of a surveillance society."]}, {"n": 52, "label": "問題052", "sents": ["The person in charge, more often than not, doesn't need to say anything."]}, {"n": 53, "label": "問題053", "sents": ["They find it difficult to fit into their social environment, the reason being that the early and most important stages of socialization were badly damaged."]}, {"n": 54, "label": "問題054", "sents": ["There is increasing evidence that deprivation of a satisfactory family environment will affect children profoundly and color every aspect of their later life."]}, {"n": 55, "label": "問題055", "sents": ["An important function of money is to facilitate exchange. Without money, the economic system, which is based on specialization and the division of labor, would be impossible and we would have to return to a very primitive form of production and exchange. Money has been called one of the great inventions contributing to human freedom."]}, {"n": 56, "label": "問題056", "sents": ["My father believes that money is the only thing that counts in this world."]}, {"n": 57, "label": "問題057", "sents": ["No amount of schooling will do much for them."]}, {"n": 58, "label": "問題058", "sents": ["## 訳 彼らは、共に20代後半で、互いに入れ替わることができる**と言ってもよい**くらいだ（それくらい似ている）。"]}, {"n": 59, "label": "問題059", "sents": ["If we are to build an environmentally sustainable economy, we have to go beyond traditional economic indicators of progress."]}, {"n": 60, "label": "問題060", "sents": ["## 訳 我々の**情報を基盤とした**経済が地球の生態系**とは無関係に**発達することが可能である**と考えられている**。（しかし）**こういった考え方の中に反映されている安易なみくびり**は、我々人類が自然界にずっと**依存し続けてきたという重大な事実を見落としてしまっている**。"]}, {"n": 61, "label": "問題061", "sents": ["Another important thing is the flow of labor to and from different employments and different parts of the country. Economists call this the mobility of labour. The more mobile people are in moving between different places and occupations, the more will it become possible for manufacturers to expand their output of existing goods."]}, {"n": 62, "label": "問題062", "sents": ["If argument is silenced, not only may error flourish unrestrained, but truth itself is held in a feebler and less vital manner."]}, {"n": 63, "label": "問題063", "sents": ["But perhaps the most serious result is the impact of television violence on children, who have come to regard it as an everyday thing."]}, {"n": 64, "label": "問題064", "sents": ["Underlying, as it does, all human cooperation, it has an importance which can scarcely be exaggerated."]}, {"n": 65, "label": "問題065", "sents": ["Nothing could be more absurd."]}, {"n": 66, "label": "問題066", "sents": ["What made you think he was married?"]}, {"n": 67, "label": "問題067", "sents": ["No historian starts with a blank mind as a jury is supposed to do."]}, {"n": 68, "label": "問題068", "sents": ["What on earth are you talking about?"]}, {"n": 69, "label": "問題069", "sents": ["Newton's law of gravitation had reigned so long, and explained so much that it seemed scarcely credible that it should stand in need of correction. Nevertheless, such correction has at last proved necessary, and no one doubts that correction will, in its turn, have to be corrected."]}, {"n": 70, "label": "問題070", "sents": ["It is possible that science may in principle describe the structure and actions of man as a part of physical nature. It is clear, however, that man is not thus completely accounted for. Left out of consideration is the realm of ideas that give life its human significance."]}, {"n": 71, "label": "問題071", "sents": ["The story of scientific discovery shows on the one hand unceasing labour in the search for truth, and, on the other, the application of the fruits of this labour to the achievement of man's desires."]}, {"n": 72, "label": "問題072", "sents": ["All my legal liberties turn out in practice to be as closely dependent on property as were the liberties of my medieval ancestors."]}, {"n": 73, "label": "問題073", "sents": ["The problems of today have become so complex that a superficial knowledge is inadequate to enable the cultivated layman to grasp them all, much less to discuss them. This fact has been occasionally exploited in order to twist truth and to mislead the public."]}, {"n": 74, "label": "問題074", "sents": ["This is positively the worst experience that I have ever gone through."]}, {"n": 75, "label": "問題075", "sents": ["It is quite wrong to suppose that a \"simple\" culture will also have a \"simple\" language. The grammar and sound system of such a language may turn out to be more complex than that of many an \"advanced\" language. And even its vocabulary will run to many thousands of words and may include subtle distinctions which strike outsiders as very complex."]}, {"n": 76, "label": "問題076", "sents": ["His talk was short and much to the point."]}, {"n": 77, "label": "問題077", "sents": ["To know the resemblances of things is even more important than to know the differences of things. Indeed, if we are not interested in the former, our pleasure in the latter is a mere scrapbook pleasure. If we are not interested in the latter, on the other hand, our sense of the former is apt to degenerate into guesswork and empty phrases. Shakespeare is greater than all the other poets because he, more than anybody else, knew how very like human beings are to each other and because he, more than anybody else, knew how very unlike human beings are to each other. He was master of the particular as well as of the universal."]}, {"n": 78, "label": "問題078", "sents": ["If you want to be a scientist, you have to be a good observer: one who sees what there is and not what he thinks there ought to be; who is willing to accept an observation even if it kills his pet theory."]}, {"n": 79, "label": "問題079", "sents": ["We indeed hear it not seldom said that ignorance is the mother of admiration. A falser word was never spoken, and hardly a more mischievous one."]}, {"n": 80, "label": "問題080", "sents": ["That's it."]}, {"n": 81, "label": "問題081", "sents": ["No man can see all there is to see in a woman."]}, {"n": 82, "label": "問題082", "sents": ["The probability is that she will turn down the job."]}, {"n": 83, "label": "問題083", "sents": ["One often hears it said today that woman is handicapped and her life narrowed because she is condemned to live at home, keep house and rear children. Out of this arose the assertion that she should have a vote, become a magistrate or a member of parliament, and adopt a profession."]}, {"n": 84, "label": "問題084", "sents": ["There is more to it than that."]}, {"n": 85, "label": "問題085", "sents": ["Their call was for the conservation of the forest."]}, {"n": 86, "label": "問題086", "sents": ["President Truman last week announced what was generally regarded as a new foreign policy for the United States — a policy that might well be as important for America and for the World as the Monroe Doctrine of 1823."]}, {"n": 87, "label": "問題087", "sents": ["It is said by many in the present day that Communism and Fascism are the only practical alternatives in politics, and that whoever does not support the one in effect supports the other."]}, {"n": 88, "label": "問題088", "sents": ["By nationalism, I mean first of all the habit of assuming that human beings can be classified like insects and that whole blocks of millions or tens of millions of people can be confidently labelled good or bad."]}, {"n": 89, "label": "問題089", "sents": ["The advantage of any form of freedom cannot be long enjoyed unless responsibility itself is accepted as one of the advantages."]}, {"n": 90, "label": "問題090", "sents": ["I walked all the way to the store, only to find it was closed."]}, {"n": 91, "label": "問題091", "sents": ["Granting this to be true, our plans still proceed as planned."]}, {"n": 92, "label": "問題092", "sents": ["Tom leaned back. So that his wife had to support him."]}, {"n": 93, "label": "問題093", "sents": ["I love you."]}, {"n": 94, "label": "問題094", "sents": ["I can see her playing the piano."]}, {"n": 95, "label": "問題095", "sents": ["Don't look back on the past."]}, {"n": 96, "label": "問題096", "sents": ["I'm not bragging by saying this. I'm only wanting to explain why I hid myself in the dark all the time."]}, {"n": 97, "label": "問題097", "sents": ["Man is the only animal that laughs and weeps; for he is the only animal that is struck with the difference between what things are and what they ought to be."]}, {"n": 98, "label": "問題098", "sents": ["For accumulation of wealth to be really beneficial it should contribute to the common wealth and it should conduce to well-being, and so be worthy of the name of wealth."]}, {"n": 99, "label": "問題099", "sents": ["Let us put it that there are rules of the game which must be observed, if society is to function at all."]}, {"n": 100, "label": "問題100", "sents": ["We must live for the best."]}, {"n": 101, "label": "問題101", "sents": ["It is important for politicians to keep the country safe from the threat of war."]}, {"n": 102, "label": "問題102", "sents": ["She is going back home to Japan."]}, {"n": 103, "label": "問題103", "sents": ["He was inspired by the image which he had made of a father whom he lost when he was a small boy. The image was somewhat larger than life."]}, {"n": 104, "label": "問題104", "sents": ["This is the kind of boredom that expresses itself in smashing things."]}, {"n": 105, "label": "問題105", "sents": ["You're not making any sense — what is it that you want?"]}, {"n": 106, "label": "問題106", "sents": ["I know how you feel about the mistake, but it is not much of a problem."]}, {"n": 107, "label": "問題107", "sents": ["England was one of the most sophisticated states of the medieval West, possessing complex administrative structures, many aspects of which were preserved by the new Norman elite."]}, {"n": 108, "label": "問題108", "sents": ["That children from poor homes tend to remain poor and illiterate is an unacceptable failure of our schools, one which has occurred chiefly because they are compelled to teach a fragmented curriculum based on faulty educational theories."]}, {"n": 109, "label": "問題109", "sents": ["Our efficiency in living our lives as ordinary human beings depends on what we do with this bombardment of information."]}, {"n": 110, "label": "問題110", "sents": ["Greater than any knowledge gained is the influence which travel exerts or should exert on habits of thought, and on one's attitude to one's fellow man. A wider tolerance, a juster application of the real values in life and a deeper realization of the oneness of mankind — these are some of the results which travel rightly pursued cannot fail to produce."]}, {"n": 111, "label": "問題111", "sents": ["The greater the uniformity that in fact exists, the more eager becomes the search for differences that may moderate it. The old South is in fact quite unlike the rest of America, so unlike that one feels as if one had arrived in a different country."]}, {"n": 112, "label": "問題112", "sents": ["He was the only horse I ever possessed that could be brought to a sudden stand, when at full speed, and then, with a touch on his neck, be made to spin around."]}, {"n": 113, "label": "問題113", "sents": ["The debate over what it means to be a Christian has continued to be the core issue in the American political process."]}, {"n": 114, "label": "問題114", "sents": ["The business of mobilizing the nation the President can put into expert hands, for it would be a waste if he permitted himself to be swallowed up in the multitude of details which will confront him."]}, {"n": 115, "label": "問題115", "sents": ["The belief that death is a gateway to better life ought, logically, to prevent men from feeling any fear of death. Fortunately for the medical profession, it does not in fact have this effect, except in a few rare instances."]}, {"n": 116, "label": "問題116", "sents": ["Every mouthful of food was an acute positive pleasure, now that it was truly their own food, produced by themselves and for themselves, not doled out to them by a grudging master. With the worthless parasitical human beings gone there was more for everyone to eat. There was more leisure too, inexperienced though the animals were."]}, {"n": 117, "label": "問題117", "sents": ["... learning a poem is **at least** a much pleasanter way of training it than learning, **say**, twenty lines out of the **telephone directory**."]}, {"n": 118, "label": "問題118", "sents": ["A traditional coming-of-age story featuring a queer, black girl will fail on its own term; for how would her discovering her identity allow her to enter a society that marginalises identities like hers."]}, {"n": 119, "label": "問題119", "sents": ["The wise use of leisure, it must be conceded, is a product of civilization and education. （出題大学：一橋大）"]}, {"n": 120, "label": "問題120", "sents": ["The pleasures of childhood should in the main be such as the child extracts himself from his environment by means of some effort and inventiveness."]}, {"n": 121, "label": "問題121", "sents": ["At one time there used to be houses where that large factory stands."]}, {"n": 122, "label": "問題122", "sents": ["All is well that ends well."]}, {"n": 123, "label": "問題123", "sents": ["He that means to make a good market of his ware must watch an opportunity to open his shop."]}, {"n": 124, "label": "問題124", "sents": ["I am reminded of my happy school days when I see this picture."]}, {"n": 125, "label": "問題125", "sents": ["If it is merely pleasant for us to conjecture what we should do if we had a second chance, it may be profitable for youth to listen."]}, {"n": 126, "label": "問題126", "sents": ["I have always liked to let things simmer in my mind for a long time before setting them down on paper ..."]}, {"n": 127, "label": "問題127", "sents": ["The phrase that Hitler coined for the Germans, 'a sleep-walking people' would have been better applied to the English. Not that there is anything to be proud of in being a sleepwalker."]}, {"n": 128, "label": "問題128", "sents": ["Walking in the evening by the side of the river, a boat came by."]}, {"n": 129, "label": "問題129", "sents": ["There are moments when I have so palpitating an eagerness for death that I could fly to it as to the arms of a lover."]}, {"n": 130, "label": "問題130", "sents": ["The strength of any material is its ability to resist stretching — what scientists call tension."]}];
+const STORE = 'brushup_blue_ondoku_status';
+let done = JSON.parse(localStorage.getItem(STORE) || '{}');
+let filter = 'all';
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function render(){
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  DATA.forEach(item=>{
+    const isDone = !!done[item.n];
+    if(filter==='undone' && isDone) return;
+    const full = item.sents.join(' ');
+    const card = document.createElement('div');
+    card.className = 'card' + (isDone?' done':'');
+    let sentsHtml = item.sents.map(s=>
+      `<div class="sent"><button class="mini" data-speak="${esc(s)}">🔊</button><span class="txt">${esc(s)}</span></div>`
+    ).join('');
+    card.innerHTML =
+      `<div class="card-head"><span class="ex-no">${item.label}</span>
+         <button class="speak-btn" data-speak="${esc(full)}">🔊 全文を読み上げ</button></div>
+       <div class="en">${sentsHtml}</div>
+       <div class="card-foot">
+         <label class="chk"><input type="checkbox" data-done="${item.n}" ${isDone?'checked':''}> 音読した</label>
+       </div>`;
+    list.appendChild(card);
+  });
+  bindSpeak();
+  updateProgress();
+}
+
+function updateProgress(){
+  const n = Object.values(done).filter(Boolean).length;
+  document.getElementById('doneN').textContent = n;
+  document.getElementById('pfill').style.width = (n/130*100)+'%';
+}
+
+/* ---- 読み上げ（音声選択・速度つき） ---- */
+let currentSpeakBtn=null, allVoices=[], chosenVoice=null, currentRate=0.9;
+const VOICE_PRIORITY=[
+  /Ava \(Premium\)/i,/Ava \(Enhanced\)/i,/Allison \(Premium\)/i,/Allison \(Enhanced\)/i,
+  /Samantha \(Premium\)/i,/Samantha \(Enhanced\)/i,/Microsoft Aria.*Online.*Neural/i,
+  /Microsoft.*Neural/i,/Google US English/i,/Google UK English Female/i,
+  /Samantha/i,/Ava/i,/Allison/i,/Karen/i,/Daniel/i,/Alex/i,
+];
+function loadVoices(){
+  allVoices=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith('en'));
+  if(allVoices.length===0) return;
+  let bestIdx=-1,bestScore=999;
+  allVoices.forEach((v,i)=>{for(let p=0;p<VOICE_PRIORITY.length;p++){if(VOICE_PRIORITY[p].test(v.name)&&p<bestScore){bestScore=p;bestIdx=i;break;}}});
+  if(bestIdx===-1) bestIdx=0;
+  chosenVoice=allVoices[bestIdx];
+  const sel=document.getElementById('voiceSelect'); sel.innerHTML='';
+  allVoices.forEach((v,i)=>{
+    const pre=/(Premium|Enhanced|Neural|Google|Online)/i.test(v.name);
+    const opt=document.createElement('option'); opt.value=i; opt.textContent=v.name+(pre?' ⭐':'');
+    if(i===bestIdx) opt.selected=true; sel.appendChild(opt);
+  });
+}
+if('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+document.getElementById('voiceSelect').addEventListener('change',e=>{
+  const idx=parseInt(e.target.value); if(!isNaN(idx)&&allVoices[idx]) chosenVoice=allVoices[idx];
+});
+const rateSlider=document.getElementById('rateSlider'), rateVal=document.getElementById('rateVal');
+rateSlider.addEventListener('input',e=>{ currentRate=parseFloat(e.target.value); rateVal.textContent=currentRate.toFixed(2)+'×'; });
+function speak(text,btn){
+  if(!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  if(currentSpeakBtn) currentSpeakBtn.classList.remove('speaking');
+  if(currentSpeakBtn===btn){ currentSpeakBtn=null; return; }
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='en-US'; u.rate=currentRate; u.pitch=1.0; u.volume=1.0;
+  if(chosenVoice) u.voice=chosenVoice;
+  u.onend=()=>{ btn.classList.remove('speaking'); currentSpeakBtn=null; };
+  u.onerror=()=>{ btn.classList.remove('speaking'); currentSpeakBtn=null; };
+  btn.classList.add('speaking'); currentSpeakBtn=btn; speechSynthesis.speak(u);
+}
+function bindSpeak(){
+  document.querySelectorAll('[data-speak]').forEach(btn=>{
+    btn.onclick=()=>speak(btn.dataset.speak,btn);
+  });
+  document.querySelectorAll('[data-done]').forEach(cb=>{
+    cb.onchange=()=>{ done[cb.dataset.done]=cb.checked; localStorage.setItem(STORE,JSON.stringify(done));
+      cb.closest('.card').classList.toggle('done',cb.checked); updateProgress();
+      if(filter==='undone'&&cb.checked) setTimeout(render,250); };
+  });
+}
+window.addEventListener('pagehide',()=>{ try{speechSynthesis.cancel();}catch(e){} });
+
+document.getElementById('fAll').onclick=function(){filter='all';this.classList.add('active');document.getElementById('fUndone').classList.remove('active');render();};
+document.getElementById('fUndone').onclick=function(){filter='undone';this.classList.add('active');document.getElementById('fAll').classList.remove('active');render();};
+document.getElementById('reset').onclick=function(){ if(confirm('音読の進捗をすべてリセットしますか？')){ done={}; localStorage.removeItem(STORE); render(); } };
+
+render();
+</script>
+</body>
+</html>
